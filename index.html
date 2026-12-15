@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>샘플링 웹앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f7; --card:#ffffff; --card2:#f4f8fa; --ink:#16283a; --sub:#5b6f82; --faint:#8496a8;
+  --line:#d8e2ea; --navy:#0f2942; --teal:#0d9488; --teal-dark:#0f766e; --teal-soft:#e6f5f2;
+  --amber:#b45309; --amber-bg:#fdf3e0; --amber-line:#ecc987;
+  --rose:#be123c; --rose-bg:#fdeef1; --indigo:#4338ca; --indigo-bg:#eef0fd;
+  --ok:#047857; --ok-bg:#e7f6ef; --shadow:0 2px 10px rgba(15,41,66,.08);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1622; --card:#142435; --card2:#1a2f45; --ink:#e8f0f7; --sub:#a9bccd; --faint:#7e95ab;
+    --line:#2a415a; --navy:#dcebf7; --teal:#2dd4bf; --teal-dark:#5eead4; --teal-soft:#123a3a;
+    --amber:#fbbf24; --amber-bg:#3a2d10; --amber-line:#8a6a1f;
+    --rose:#fda4af; --rose-bg:#3d1622; --indigo:#a5b4fc; --indigo-bg:#23264d;
+    --ok:#6ee7b7; --ok-bg:#10382a; --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;
+  padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* 상단 문서 정보 */
+.docbar{background:var(--navy);color:#e8f0f7}
+@media (prefers-color-scheme:dark){.docbar{background:#0a1a2c}}
+.docbar .wrap{padding-top:18px;padding-bottom:16px}
+.docbar h1{font-size:21px;line-height:1.35;margin:0 0 6px;font-weight:900;letter-spacing:-.02em}
+.docbar p{margin:0;font-size:13px;color:#b9cbdd;line-height:1.55}
+.docmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.docmeta span{font-size:11.5px;font-weight:700;border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:4px 10px;color:#e8f0f7;background:rgba(255,255,255,.07)}
+.docmeta span.hot{border-color:#2dd4bf;color:#99f6e4}
+
+/* 탭 */
+.tabbar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.tabbar .wrap{display:flex;gap:2px;padding:0 10px}
+.nav-tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:13px 2px 11px;
+  font-size:13.5px;font-weight:700;color:var(--sub);min-height:48px;line-height:1.25}
+.nav-tab small{display:block;font-size:10.5px;font-weight:500;color:var(--faint)}
+.nav-tab.active{color:var(--teal-dark);border-bottom-color:var(--teal)}
+.nav-tab.active small{color:var(--teal-dark)}
+@media(min-width:700px){.nav-tab{font-size:15px}.nav-tab small{display:inline;font-size:12px;margin-left:5px}}
+
+main{padding:18px 0 8px}
+.panel{display:none}.panel.on{display:block}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 14px}
+.flow b{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--ink)}
+.flow i{font-style:normal;color:var(--faint)}
+.flow b.last{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h2{font-size:16.5px;margin:0;font-weight:900;letter-spacing:-.01em}
+.card .lead{font-size:13px;color:var(--sub);line-height:1.6;margin:6px 0 0}
+.stephead{display:flex;gap:11px;align-items:flex-start;margin-bottom:14px}
+.stepnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;margin-top:1px}
+@media (prefers-color-scheme:dark){.stepnum{background:var(--teal);color:#06231f}}
+.stephead .ref{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--faint);padding-top:6px}
+label.flabel{display:block;font-size:13px;font-weight:800;margin:0 0 7px}
+label.flabel .hint{font-weight:500;color:var(--sub);font-size:12px}
+select,input[type=number],input[type=text]{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--card);padding:10px 13px;font-size:15px;outline:none}
+select:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+input:disabled,select:disabled{background:var(--card2);color:var(--sub)}
+
+/* 프리셋 */
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+@media(min-width:860px){.presets{grid-template-columns:repeat(4,1fr)}}
+.preset{text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:13px;padding:12px;min-height:64px}
+.preset:hover{border-color:var(--teal)}
+.preset b{display:block;font-size:13px;line-height:1.4}
+.preset span{display:block;font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.45}
+
+/* 선택 카드(라디오) */
+.choices{display:grid;gap:9px}
+.choices.c3{grid-template-columns:1fr}
+@media(min-width:640px){.choices.c3{grid-template-columns:repeat(3,1fr)}.choices.c2{grid-template-columns:1fr 1fr}}
+.choice{position:relative;display:block;cursor:pointer}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice .box{display:block;border:2px solid var(--line);border-radius:14px;padding:14px;height:100%;background:var(--card);transition:border-color .12s,background .12s}
+.choice input:checked + .box{border-color:var(--teal);background:var(--teal-soft)}
+.choice input:focus-visible + .box{outline:3px solid var(--teal);outline-offset:2px}
+.choice .tag{display:inline-block;font-size:11px;font-weight:900;border-radius:6px;padding:2px 8px;margin-bottom:7px}
+.tag-teal{background:var(--teal-soft);color:var(--teal-dark)}
+.tag-rose{background:var(--rose-bg);color:var(--rose)}
+.tag-gray{background:var(--card2);color:var(--sub)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}
+.choice b.t{display:block;font-size:15px;line-height:1.4}
+.choice p{margin:5px 0 0;font-size:12.5px;color:var(--sub);line-height:1.55}
+.choice .std{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:13px;font-weight:900;color:var(--navy)}
+.choice .std small{display:block;font-weight:500;color:var(--sub);font-size:11.5px;margin-top:2px}
+
+/* 허가증 우선 */
+.license{border:2px solid var(--amber-line);background:var(--amber-bg);border-radius:14px;padding:15px;margin-top:14px}
+.license h3{margin:0;font-size:15px;font-weight:900;color:var(--amber)}
+.license p{margin:6px 0 12px;font-size:13px;line-height:1.6}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.seg .choice .box{padding:12px;text-align:center;background:var(--card)}
+.seg .choice input:checked + .box{border-color:var(--amber);background:var(--card)}
+.seg b.t{font-size:14.5px}
+.license-fields{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--amber-line)}
+.license-fields.on{display:block}
+.license-fields .grid{display:grid;gap:12px}
+@media(min-width:640px){.license-fields .grid{grid-template-columns:1fr 1fr}}
+.license .note{font-size:12px;line-height:1.6;margin:12px 0 0;background:var(--card);border:1px solid var(--amber-line);border-radius:10px;padding:10px 12px}
+
+.grid2{display:grid;gap:12px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:12px}
+@media(min-width:640px){.grid3{grid-template-columns:1.2fr 1fr .8fr}}
+.mt{margin-top:14px}
+.locknote{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.55}
+.formula{margin-top:14px;background:var(--navy);color:#e8f0f7;border-radius:13px;padding:14px 16px}
+@media (prefers-color-scheme:dark){.formula{background:#0a1a2c;border:1px solid var(--line)}}
+.formula .f{font-size:14px;line-height:1.6}
+.formula .f b{color:#5eead4}
+.formula .n{font-size:13px;color:#b9cbdd;margin-top:4px}
+.formula .n b{font-size:21px;color:#fff;font-weight:900}
+.hintbox{margin-top:11px;border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.6;border:1px solid var(--line);background:var(--card2);color:var(--sub)}
+.hintbox.warn{border-color:var(--amber-line);background:var(--amber-bg);color:var(--ink)}
+.hintbox.ok{border-color:transparent;background:var(--ok-bg);color:var(--ink)}
+.hintbox b{color:var(--amber)} .hintbox.ok b{color:var(--ok)}
+
+/* 레이아웃: 데스크톱 결과 고정 */
+.calc-grid{display:grid;gap:0}
+@media(min-width:960px){
+  .calc-grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+  .result-col{position:sticky;top:74px}
+}
+
+/* 결과 */
+.result{padding:0;overflow:hidden}
+.result-head{background:var(--navy);color:#e8f0f7;padding:16px 18px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+@media (prefers-color-scheme:dark){.result-head{background:#0a1a2c}}
+.result-head .k{font-size:11px;font-weight:900;letter-spacing:.08em;color:#5eead4}
+.result-head h2{color:#fff;font-size:17px;margin-top:3px}
+.mode-badge{flex:none;font-size:11.5px;font-weight:900;border:1px solid #2dd4bf;color:#99f6e4;border-radius:9px;padding:6px 9px;text-align:center;line-height:1.35}
+.result-body{padding:18px}
+.verdict{border-radius:14px;background:var(--teal-soft);border:1.5px solid var(--teal);padding:15px 16px;margin-bottom:14px}
+.verdict.amber{background:var(--amber-bg);border-color:var(--amber-line)}
+.verdict .big{font-size:19px;font-weight:900;line-height:1.5;letter-spacing:-.01em}
+.verdict .big em{font-style:normal;color:var(--teal-dark)}
+.verdict.amber .big em{color:var(--amber)}
+.verdict p{margin:7px 0 0;font-size:13px;line-height:1.65;color:var(--sub)}
+.verdict.amber p{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.tile{border:1.5px solid var(--line);border-radius:14px;padding:13px 10px;text-align:center;background:var(--card2)}
+.tile.main{border-color:var(--teal);background:var(--teal-soft)}
+.tile .lab{font-size:11.5px;font-weight:900;color:var(--sub)}
+.tile .val{font-size:31px;font-weight:900;line-height:1.15;margin:4px 0 2px;color:var(--navy)}
+.tile .val small{font-size:13px;color:var(--teal-dark)}
+.tile .mean{font-size:11.5px;line-height:1.5;color:var(--sub)}
+.acre{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px}
+.acre div{display:flex;justify-content:space-between;align-items:center;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:900}
+.acre .ac{background:var(--ok-bg);color:var(--ok)}
+.acre .re{background:var(--rose-bg);color:var(--rose)}
+.acre b{font-size:17px}
+.context{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.context div{border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.context .lab{font-size:11.5px;font-weight:800;color:var(--sub)}
+.context .v{font-size:15px;font-weight:900;margin-top:2px}
+.context .m{font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:3px}
+.alert{border-radius:13px;padding:13px 15px;font-size:13px;line-height:1.65;margin-top:12px;border:1.5px solid}
+.alert b.t{display:block;font-size:13.5px;margin-bottom:3px}
+.alert.indigo{background:var(--indigo-bg);border-color:var(--indigo);color:var(--ink)}
+.alert.indigo b.t{color:var(--indigo)}
+.alert.rose{background:var(--rose-bg);border-color:var(--rose)}
+.alert.rose b.t{color:var(--rose)}
+.formbox{margin-top:12px;border:1px solid var(--line);border-radius:13px;padding:13px 15px;background:var(--card2)}
+.formbox .row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.formbox .lab{font-size:12.5px;font-weight:900}
+.formcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:900;color:var(--teal-dark);
+  background:var(--teal-soft);border:1px solid var(--teal);border-radius:8px;padding:4px 9px}
+.formbox p{margin:7px 0 0;font-size:12.5px;color:var(--sub);line-height:1.6}
+.copybox{margin-top:16px}
+.copybox .lab{font-size:12.5px;font-weight:900;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--teal-dark);font-weight:800;font-size:12.5px;padding:8px 2px;min-height:36px;text-decoration:underline}
+.copyprev{background:var(--card2);border:1.5px dashed var(--line);border-radius:12px;padding:12px 13px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;word-break:break-all;user-select:all}
+.bigbtn{width:100%;min-height:54px;border:0;border-radius:13px;background:var(--teal);color:#fff;
+  font-size:15.5px;font-weight:900;margin-top:10px;padding:13px}
+.bigbtn:active{transform:scale(.99)}
+@media (prefers-color-scheme:dark){.bigbtn{color:#06231f}}
+
+/* 하단 고정 결과 바 (모바일) */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--navy);color:#e8f0f7;
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;align-items:center;gap:11px;box-shadow:0 -4px 18px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){.bottombar{background:#0a1a2c;border-top:1px solid var(--line)}}
+.bottombar.hidden{display:none}
+.bb-main{flex:1;min-width:0;background:none;border:0;text-align:left;color:inherit;padding:4px 0;min-height:48px}
+.bb-main .a{display:block;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-main .a em{font-style:normal;color:#5eead4}
+.bb-main .b{display:block;font-size:11.5px;color:#b9cbdd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-copy{flex:none;border:0;border-radius:11px;background:var(--teal);color:#fff;font-weight:900;font-size:13.5px;padding:0 16px;min-height:48px}
+@media (prefers-color-scheme:dark){.bb-copy{color:#06231f}}
+@media(min-width:960px){.bottombar{display:none}body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}}
+
+/* Zero-defect */
+.zero-modes{display:grid;gap:9px;margin-top:14px}
+@media(min-width:640px){.zero-modes{grid-template-columns:1fr 1fr}}
+.zero-modes button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px;min-height:64px}
+.zero-modes button.on{border-color:var(--indigo);background:var(--indigo-bg)}
+.zero-modes b{display:block;font-size:14.5px;line-height:1.45}
+.zero-modes span{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.5}
+.zero-grid{display:grid;gap:16px;margin-top:16px}
+@media(min-width:960px){.zero-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.quickrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.quickrow button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-size:12.5px;font-weight:800}
+.quickrow button:hover{border-color:var(--indigo)}
+.zero-result{margin-top:16px;background:var(--navy);color:#e8f0f7;border-radius:14px;padding:16px}
+@media (prefers-color-scheme:dark){.zero-result{background:#0a1a2c;border:1px solid var(--line)}}
+.zero-result .lab{font-size:12px;font-weight:800;color:#b9cbdd}
+.zero-result .val{font-size:32px;font-weight:900;color:#5eead4;line-height:1.25;margin:3px 0}
+.zero-result .val small{font-size:13px;color:#b9cbdd;font-weight:600}
+.zero-result p{margin:0;font-size:13px;line-height:1.65}
+.zero-result .bigbtn{background:var(--indigo);color:#fff}
+@media (prefers-color-scheme:dark){.zero-result .bigbtn{color:#fff}}
+.comp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:640px){.comp{grid-template-columns:repeat(4,1fr)}}
+.comp div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--card2)}
+.comp div.hot{border-color:var(--indigo);background:var(--indigo-bg)}
+.comp .lab{font-size:11px;color:var(--sub);line-height:1.45}
+.comp .v{font-size:16px;font-weight:900;margin-top:3px}
+svg.chart{width:100%;height:auto;display:block}
+
+/* ISO 표 */
+.tbl-banner{background:var(--navy);color:#e8f0f7;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:13px;line-height:1.7}
+@media (prefers-color-scheme:dark){.tbl-banner{background:#0a1a2c;border:1px solid var(--line)}}
+.tbl-banner b{color:#5eead4}
+.tbl-card{padding:0;overflow:hidden}
+.tbl-card .head{padding:16px 18px 12px}
+.tbl-card h2{font-size:16px}
+table.iso{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;text-align:center}
+table.iso th,table.iso td{border-top:1px solid var(--line);border-right:1px solid var(--line);padding:7px 2px;line-height:1.35}
+#iso-table-1 th:first-child{width:29%}
+#iso-table-1 td.lot{white-space:nowrap;font-size:10.5px;letter-spacing:-.02em}
+#iso-table-2a th:first-child{width:8%}
+#iso-table-2a thead tr:first-child th:nth-child(2){width:11%}
+table.iso th:last-child,table.iso td:last-child{border-right:0}
+table.iso thead th{background:var(--card2);font-weight:900;color:var(--sub)}
+table.iso td.lot{font-weight:800;background:var(--card2);font-size:11.5px}
+table.iso tr.rowhit td{background:var(--teal-soft)}
+table.iso tr.rowhit td.lot{background:var(--teal-soft);color:var(--teal-dark)}
+table.iso td.cellhit{background:var(--teal)!important;color:#fff;font-weight:900;box-shadow:inset 0 0 0 2px var(--teal-dark)}
+table.iso td.initcell{background:var(--indigo-bg);color:var(--indigo);font-weight:900}
+table.iso th.colhit{background:var(--teal);color:#fff}
+table.iso td.colsoft{background:var(--teal-soft)}
+table.iso .arrow{color:var(--faint);font-weight:900;font-size:14px}
+table.iso td.cellhit .arrow{color:#fff}
+table.t2a{font-size:11px}
+table.t2a th,table.t2a td{padding:6px 1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--sub);padding:12px 18px 16px;line-height:1.6}
+.legend b{color:var(--ink)}
+
+/* 가이드 */
+.principles{display:grid;gap:11px;margin-top:14px}
+@media(min-width:760px){.principles{grid-template-columns:1fr 1fr}}
+.principle{border:1.5px solid var(--line);border-radius:14px;padding:15px;background:var(--card2)}
+.principle.amber{border-color:var(--amber-line);background:var(--amber-bg)}
+.principle h3{margin:0 0 7px;font-size:14.5px;font-weight:900}
+.principle p{margin:0;font-size:13px;line-height:1.7;color:var(--sub)}
+.principle p b{color:var(--ink)}
+.refcards{display:grid;gap:11px;margin-top:14px}
+@media(min-width:760px){.refcards{grid-template-columns:1fr 1fr}}
+.refcard{border:1.5px solid var(--line);border-radius:14px;padding:15px}
+.refcard.amber{border-color:var(--amber-line);background:var(--amber-bg)}
+.refcard h3{margin:0;font-size:14.5px;font-weight:900;line-height:1.45}
+.refcard .sub{font-size:11.5px;color:var(--sub);margin-top:2px}
+.refcard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:12px 0 0;font-size:12.5px;line-height:1.55}
+.refcard dt{font-weight:900;color:var(--sub);white-space:nowrap}
+.refcard dd{margin:0}
+.refcard dd b{color:var(--teal-dark)}
+.checklist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.checklist li{border:1.5px solid var(--line);border-radius:13px;padding:13px 15px 13px 46px;position:relative;font-size:13px;line-height:1.7;color:var(--sub);background:var(--card2)}
+.checklist li::before{content:"✓";position:absolute;left:14px;top:11px;width:22px;height:22px;border-radius:7px;
+  background:var(--teal);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.checklist li b{color:var(--ink)}
+.checklist li.rose{border-color:var(--rose);background:var(--rose-bg)}
+.checklist li.rose::before{background:var(--rose);content:"!"}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;word-break:break-all}
+footer{padding:8px 0 26px;font-size:12px;color:var(--faint);line-height:1.7;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;
+  padding:12px 18px;font-size:13.5px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:960px){.toast{bottom:28px}}
+</style>
+</head>
+<body>
+
+<header class="docbar">
+  <div class="wrap">
+    <h1>오늘 로트, 몇 개 뽑아 검사하면 될까요?</h1>
+    <p>품목과 로트 크기만 고르면 뽑을 개수(n)와 합격·불합격 기준(Ac/Re)을 바로 알려드립니다. 아래 1→2→3 순서대로만 따라오세요.</p>
+    <div class="docmeta">
+      <span class="hot">근거 문서 GQI-803002 Rev.4</span>
+      <span>2026.07.20 개정 · 2026.08.01 적용</span>
+      <span>상위절차 GQP-803 Rev.7</span>
+      <span>ISO 2859-1 보통검사 1회 샘플링</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="주요 메뉴">
+  <div class="wrap">
+    <button type="button" class="nav-tab active" data-tab="tab-calc">샘플링 계산<small>가장 많이 써요</small></button>
+    <button type="button" class="nav-tab" data-tab="tab-zero">Zero-defect<small>불량 0개일 때</small></button>
+    <button type="button" class="nav-tab" data-tab="tab-tables">ISO 기준표<small>표로 확인</small></button>
+    <button type="button" class="nav-tab" data-tab="tab-guide">체크리스트<small>실수 방지</small></button>
+  </div>
+</nav>
+
+<main class="wrap">
+<!-- ================= 탭 1: 샘플링 계산 ================= -->
+<section id="tab-calc" class="panel on">
+  <p class="flow"><b>① 품목 · 허가증 확인</b><i>→</i><b>② 검사 구분</b><i>→</i><b>③ 로트 크기</b><i>→</i><b class="last">결과: 몇 개 뽑을지</b></p>
+
+  <div class="card">
+    <h2>자주 쓰는 조건은 한 번에 불러오세요</h2>
+    <p class="lead">아래 예시를 누르면 1~3단계가 자동으로 채워집니다. 숫자만 오늘 로트에 맞게 바꾸면 됩니다.</p>
+    <div class="presets">
+      <button type="button" class="preset" id="preset-1"><b>ConfiGlu G1 측정기</b><span>3,000 EA · 비파괴 (일반 II / AQL 1.0)</span></button>
+      <button type="button" class="preset" id="preset-2"><b>ConfiGlu G1 검사지 외관</b><span>3,000 Box · 비파괴 (일반 II / AQL 1.0)</span></button>
+      <button type="button" class="preset" id="preset-3"><b>ConfiGlu G1 검사지 성능</b><span>3,000 Box × 50T = 150,000 T · 파괴 (S-2 / AQL 4.0)</span></button>
+      <button type="button" class="preset" id="preset-4"><b>반제품 Zero-defect 보완</b><span>불량률 5% 이하 · 신뢰수준 95% → 최소 60개 권고</span></button>
+    </div>
+  </div>
+
+  <div class="calc-grid">
+    <div>
+      <!-- 1단계 -->
+      <div class="card">
+        <div class="stephead">
+          <span class="stepnum">1</span>
+          <div><h2>어떤 품목을 검사하나요?</h2>
+          <p class="lead">품목을 고르면 기록할 양식 코드까지 같이 알려드립니다.</p></div>
+          <span class="ref">GQI-803002 5.1항</span>
+        </div>
+        <label class="flabel" for="product-category">품목 / 검사 대상</label>
+        <select id="product-category">
+          <option value="meter">혈당측정기 (BGMG001 등 · 수입/완제품 외관·기능·성능)</option>
+          <option value="strip_appearance" selected>혈당검사지 / 스트립 (BGSG001 등 · 포장/외관검사)</option>
+          <option value="strip_perf">혈당검사지 / 스트립 (BGSG001 등 · 성능검사)</option>
+          <option value="rdt_raw">면역 신속진단키트(RDT) · 원부자재 수입검사</option>
+          <option value="rdt_semi">면역 신속진단키트(RDT) · 반제품 공정검사</option>
+          <option value="rdt_final">면역 신속진단키트(RDT) · 완제품 출하검사</option>
+        </select>
+
+        <div class="license">
+          <h3>⚠ 먼저 이것부터 확인하세요 — 허가증·시험규격서에 시험 수량이 적혀 있나요?</h3>
+          <p>적혀 있으면 <b>그 수량이 ISO 계산보다 우선</b>입니다. 계산 결과와 달라도 허가증 수량을 따라야 합니다. (더 엄격하게 많이 뽑는 건 가능하지만, 그 사유를 규격서·기록서에 남겨야 합니다.)</p>
+          <div class="seg" role="radiogroup" aria-label="허가증 명시 수량 여부">
+            <label class="choice"><input type="radio" name="license-override" value="no" checked>
+              <span class="box"><b class="t">아니요, 없어요</b><p>ISO 2859-1 표로 계산합니다</p></span></label>
+            <label class="choice"><input type="radio" name="license-override" value="yes">
+              <span class="box"><b class="t">네, 적혀 있어요</b><p>허가증 수량을 최우선 적용합니다</p></span></label>
+          </div>
+          <div class="license-fields" id="license-fields">
+            <div class="grid">
+              <div>
+                <label class="flabel" for="license-doc-no">근거 허가증 / 시험규격서 번호</label>
+                <input type="text" id="license-doc-no" value="체외 제허 20-1067호 (BGSG001-451-S0105)">
+              </div>
+              <div>
+                <label class="flabel" for="license-sample-spec">허가증에 적힌 시료 수량</label>
+                <input type="text" id="license-sample-spec" value="완제품: 10 cell / 1 Bottle (배치당)">
+              </div>
+            </div>
+            <div class="mt">
+              <label class="flabel" for="license-criteria-spec">허가증 판정 기준</label>
+              <input type="text" id="license-criteria-spec" value="Accuracy ≥95% (YSI 대비 ±15mg/dL 또는 ±15% 이내) / CS Range 100%">
+            </div>
+            <p class="note">아래 ISO 계산 결과는 <b>참고 비교용</b>으로만 함께 보여드립니다. 성적서 기입 문구는 허가증 기준으로 만들어집니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2단계 -->
+      <div class="card">
+        <div class="stephead">
+          <span class="stepnum">2</span>
+          <div><h2>어떤 검사인가요?</h2>
+          <p class="lead">검사 후 제품을 그대로 쓸 수 있으면 비파괴, 써버리면 파괴검사입니다. 기준값(검사수준·AQL)은 자동으로 정해집니다.</p></div>
+          <span class="ref">GQI-803002 5.2항</span>
+        </div>
+        <div class="choices c3">
+          <label class="choice"><input type="radio" name="inspection-mode" value="nondestructive" checked>
+            <span class="box"><span class="tag tag-teal">기본 표준</span>
+              <b class="t">비파괴검사</b>
+              <p>외관·성상·기기 기능처럼 보고 만져도 제품이 그대로 남는 검사</p>
+              <span class="std">일반 II · AQL 1.0<small>자동 적용 — 바꿀 필요 없어요</small></span></span></label>
+          <label class="choice"><input type="radio" name="inspection-mode" value="destructive">
+            <span class="box"><span class="tag tag-rose">성능 · 고비용</span>
+              <b class="t">파괴검사 / 고비용</b>
+              <p>스트립·키트 성능시험처럼 한 번 쓰면 버려지는 검사</p>
+              <span class="std">특별 S-2 · AQL 4.0<small>자동 적용 — 바꿀 필요 없어요</small></span></span></label>
+          <label class="choice"><input type="radio" name="inspection-mode" value="custom">
+            <span class="box"><span class="tag tag-gray">개별 기준서</span>
+              <b class="t">직접 선택</b>
+              <p>개별 검사기준서에 다른 수준·AQL이 지정된 경우에만 고르세요</p>
+              <span class="std">수준 · AQL 직접 지정<small>아래에서 선택할 수 있어요</small></span></span></label>
+        </div>
+        <div class="grid2 mt">
+          <div>
+            <label class="flabel" for="inspection-level">검사수준 <span class="hint">(표에서 시료문자를 정하는 값)</span></label>
+            <select id="inspection-level" disabled>
+              <optgroup label="일반검사수준">
+                <option value="I">일반 I (완화)</option>
+                <option value="II" selected>일반 II (통상 표준)</option>
+                <option value="III">일반 III (엄격)</option>
+              </optgroup>
+              <optgroup label="특별검사수준">
+                <option value="S-1">특별 S-1</option>
+                <option value="S-2">특별 S-2 (파괴/고비용 표준)</option>
+                <option value="S-3">특별 S-3</option>
+                <option value="S-4">특별 S-4</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="flabel" for="aql-value">AQL <span class="hint">(표에서 Ac/Re를 정하는 기준값, %)</span></label>
+            <select id="aql-value" disabled>
+              <option value="0.065">0.065 %</option><option value="0.10">0.10 %</option>
+              <option value="0.15">0.15 %</option><option value="0.25">0.25 %</option>
+              <option value="0.40">0.40 %</option><option value="0.65">0.65 %</option>
+              <option value="1.0" selected>1.0 % (비파괴 표준)</option>
+              <option value="1.5">1.5 %</option><option value="2.5">2.5 %</option>
+              <option value="4.0">4.0 % (파괴 표준)</option><option value="6.5">6.5 %</option>
+            </select>
+          </div>
+        </div>
+        <p class="locknote" id="lock-note">지금은 비파괴검사 표준(일반 II · AQL 1.0)이 자동으로 적용되어 잠겨 있습니다. 개별 기준서에 다른 값이 있을 때만 ‘직접 선택’을 누르세요.</p>
+      </div>
+
+      <!-- 3단계 -->
+      <div class="card">
+        <div class="stephead">
+          <span class="stepnum">3</span>
+          <div><h2>로트가 몇 개인가요?</h2>
+          <p class="lead">여기가 가장 헷갈리는 부분입니다. 외관검사는 포장 개수 그대로, 성능검사는 안에 든 개수까지 곱해서 셉니다.</p></div>
+          <span class="ref">GQI-803002 5.3항</span>
+        </div>
+        <div class="choices c2">
+          <label class="choice"><input type="radio" name="lot-unit-mode" value="package" checked>
+            <span class="box"><span class="tag tag-teal">외관 · 성상검사</span>
+              <b class="t">포장단위 그대로 세기</b>
+              <p>예) 3,000 Box 입고 → 로트 크기 N = 3,000 Box. 안에 몇 개 들었는지는 세지 않습니다.</p></span></label>
+          <label class="choice"><input type="radio" name="lot-unit-mode" value="usage">
+            <span class="box"><span class="tag tag-rose">성능검사</span>
+              <b class="t">사용단위로 환산해서 세기</b>
+              <p>예) 3,000 Box × 50T = 150,000 T. 실제 쓰는 단위(T·EA)까지 곱합니다.</p></span></label>
+        </div>
+        <div class="grid3 mt">
+          <div>
+            <label class="flabel" for="lot-qty">생산 / 입고 로트 수량</label>
+            <input type="number" id="lot-qty" min="1" max="100000000" value="3000" inputmode="numeric">
+          </div>
+          <div>
+            <label class="flabel" for="pack-multiplier">포장 1개당 사용단위 수 <span class="hint">(예: 50T면 50)</span></label>
+            <input type="number" id="pack-multiplier" min="1" max="100000" value="1" disabled inputmode="numeric">
+          </div>
+          <div>
+            <label class="flabel" for="unit-label">표기 단위</label>
+            <select id="unit-label">
+              <option value="Box" selected>Box</option><option value="EA">EA</option>
+              <option value="T">T (Test / Strip)</option><option value="Bottle">Bottle</option><option value="Kit">Kit</option>
+            </select>
+          </div>
+        </div>
+        <div class="formula" aria-live="polite">
+          <div class="f" id="lot-formula-text">3,000 Box 그대로</div>
+          <div class="n">적용 로트 크기 N = <b id="calculated-lot-size">3,000</b> <span id="calculated-lot-unit">Box</span></div>
+        </div>
+        <div class="hintbox ok" id="unit-hint"></div>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div class="result-col">
+      <div class="card result" id="result-card">
+        <div class="result-head">
+          <div><div class="k">결과 · GQI-803002 Rev.4</div><h2>이렇게 뽑아 검사하세요</h2></div>
+          <span class="mode-badge" id="result-mode-badge">비파괴검사<br>일반 II / AQL 1.0</span>
+        </div>
+        <div class="result-body">
+          <div class="verdict" id="verdict">
+            <div class="big" id="verdict-big"></div>
+            <p id="verdict-sub"></p>
+          </div>
+
+          <div class="tiles">
+            <div class="tile">
+              <div class="lab">시료문자</div>
+              <div class="val" id="res-code-letter">K</div>
+              <div class="mean" id="meaning-letter">ISO 표에서 찾는 위치 표시예요. 성적서에 그대로 기록하세요.</div>
+            </div>
+            <div class="tile main">
+              <div class="lab">뽑을 개수 (n)</div>
+              <div class="val"><span id="res-sample-size">125</span> <small id="res-sample-unit">Box</small></div>
+              <div class="mean" id="meaning-n">로트에서 무작위로 이만큼 뽑으세요.</div>
+            </div>
+            <div class="tile">
+              <div class="lab">합격 / 불합격</div>
+              <div class="acre">
+                <div class="ac"><span>Ac 합격</span><b id="res-ac">3</b></div>
+                <div class="re"><span>Re 불합격</span><b id="res-re">4</b></div>
+              </div>
+              <div class="mean" id="meaning-acre">불량 3개 이하면 합격, 4개 이상이면 불합격</div>
+            </div>
+          </div>
+
+          <div class="context">
+            <div><div class="lab">로트 크기 구간</div><div class="v" id="res-lot-range">1,201 ~ 3,200</div>
+              <div class="m">입력한 <span id="res-lot-exact">3,000 Box</span>가 이 구간에 들어가요</div></div>
+            <div><div class="lab">검사수준 / AQL</div><div class="v" id="res-level-aql">일반 II / AQL 1.0%</div>
+              <div class="m">보통검사 1회 샘플링 기준이에요</div></div>
+          </div>
+
+          <div class="alert indigo" id="arrow-alert" hidden>
+            <b class="t">왜 뽑을 개수가 표와 달라졌나요? (화살표 규칙)</b>
+            <span id="arrow-text"></span>
+          </div>
+
+          <div class="formbox">
+            <div class="row"><span class="lab">기록할 품질기록 양식</span><span class="formcode" id="res-form-code">GQP-803-F20 / F14</span></div>
+            <p id="res-form-desc"></p>
+          </div>
+          <div class="alert rose" id="f14-warning" hidden>
+            <b class="t">⚠ 양식 체크박스에 AQL 4.0이 없어요</b>
+            현행 <b>GQP-803-F14</b> 양식의 AQL 선택지(0.25 / 0.65 / 1.0 / 1.5 / 2.5)에 4.0이 누락되어 있습니다.
+            비고란에 <code>GQI-803002 Rev.4 기준 AQL 4.0 적용</code>이라고 꼭 적어주세요.
+          </div>
+
+          <div class="copybox">
+            <div class="lab"><span>성적서에 그대로 붙여넣을 문구</span>
+              <button type="button" class="linkbtn" id="btn-goto-table">ISO 기준표에서 위치 확인 →</button></div>
+            <div class="copyprev" id="copy-preview-text"></div>
+            <button type="button" class="bigbtn" id="btn-copy-summary">성적서 기입 문구 복사하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ================= 탭 2: Zero-defect ================= -->
+<section id="tab-zero" class="panel">
+  <div class="card">
+    <h2>불량이 0개 나왔을 때, 얼마나 믿을 수 있을까요?</h2>
+    <p class="lead">합·부 판정(계수형) 파괴시험에서 불량이 하나도 안 나왔을 때(Zero-defect, c=0) 쓰는 통계 보완 계산입니다.
+    “몇 개를 검사해서 0개여야, 로트 불량률이 몇 % 이하라고 말할 수 있는가”를 이항분포 공식 <code>(1-p)ⁿ ≥ (1-CL)</code>로 계산합니다.</p>
+    <div class="hintbox warn"><b>사내 권고 표준:</b> 신뢰수준(CL) 95%에서 불량률 5% 이하를 보증하려면 <b>최소 60개</b> 이상 검사해 불량 0개여야 합니다.
+    단, 혈당검사지 Accuracy·Precision 같은 <b>정량 시험에는 일괄 적용하지 마세요.</b></div>
+
+    <div class="zero-modes">
+      <button type="button" id="zero-mode-a-btn" class="on"><b>이미 검사한 개수가 정해져 있어요</b>
+        <span>시료 수(n)와 신뢰수준(CL) → 보증할 수 있는 최대 불량률(p) 계산</span></button>
+      <button type="button" id="zero-mode-b-btn"><b>목표 불량률이 정해져 있어요</b>
+        <span>목표 불량률(p)과 신뢰수준(CL) → 최소 몇 개 검사해야 하는지(n) 계산</span></button>
+    </div>
+
+    <div class="zero-grid">
+      <div>
+        <div id="zero-panel-a">
+          <label class="flabel" for="zero-n-input">시험한 시료 수 (n)</label>
+          <input type="number" id="zero-n-input" min="1" max="10000" value="60" inputmode="numeric">
+          <div class="quickrow">
+            <button type="button" class="zero-quick-n" data-n="20">n=20</button>
+            <button type="button" class="zero-quick-n" data-n="32">n=32 (S-2)</button>
+            <button type="button" class="zero-quick-n" data-n="60">n=60 (권고)</button>
+            <button type="button" class="zero-quick-n" data-n="125">n=125</button>
+          </div>
+        </div>
+        <div id="zero-panel-b" hidden>
+          <label class="flabel" for="zero-p-input">목표 최대 불량률 (p, %)</label>
+          <input type="number" id="zero-p-input" min="0.1" max="50" step="0.1" value="5.0" inputmode="decimal">
+          <div class="quickrow">
+            <button type="button" class="zero-quick-p" data-p="1.0">1.0%</button>
+            <button type="button" class="zero-quick-p" data-p="2.5">2.5%</button>
+            <button type="button" class="zero-quick-p" data-p="5.0">5.0% (표준)</button>
+            <button type="button" class="zero-quick-p" data-p="10.0">10.0%</button>
+          </div>
+        </div>
+        <div class="mt">
+          <label class="flabel" for="zero-cl-input">신뢰수준 (CL) <span class="hint">— 얼마나 확실하게 말하고 싶은지</span></label>
+          <select id="zero-cl-input">
+            <option value="90">90%</option>
+            <option value="95" selected>95% (GQI-803002 기본 표준)</option>
+            <option value="99">99%</option>
+          </select>
+        </div>
+        <div class="zero-result" aria-live="polite">
+          <div class="lab" id="zero-result-label">보증할 수 있는 최대 불량률 (p)</div>
+          <div class="val" id="zero-result-main">≤ 4.87%</div>
+          <p id="zero-result-desc"></p>
+          <button type="button" class="bigbtn" id="btn-copy-zero">통계 근거 문구 복사하기</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 style="font-size:15px">많이 검사할수록, 더 낮은 불량률까지 보증할 수 있어요</h2>
+        <p class="lead">신뢰수준 <b id="chart-cl-label">95%</b> 기준 · 불량 0개일 때 보증 가능한 불량률 상한</p>
+        <svg class="chart" id="zero-defect-svg" viewBox="0 0 600 260" role="img" aria-label="시료 수에 따른 최대 불량률 상한 곡선"></svg>
+        <div class="comp">
+          <div><div class="lab">n=20 (문자 F)</div><div class="v" id="comp-n20">≤ 13.91%</div></div>
+          <div><div class="lab">n=32 (문자 G)</div><div class="v" id="comp-n32">≤ 8.94%</div></div>
+          <div class="hot"><div class="lab">n=60 (사내 권고)</div><div class="v" id="comp-n60">≤ 4.87%</div></div>
+          <div><div class="lab">n=125 (일반 II 문자 K)</div><div class="v" id="comp-n125">≤ 2.37%</div></div>
+        </div>
+        <p class="lead">예: 32개만 검사해 불량 0개여도 보증되는 건 불량률 8.94% 이하까지입니다. 5% 이하라고 말하려면 60개가 필요합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 탭 3: ISO 기준표 ================= -->
+<section id="tab-tables" class="panel">
+  <div class="tbl-banner" id="tbl-banner"></div>
+
+  <div class="card tbl-card">
+    <div class="head">
+      <h2>표 1 — 시료문자 찾기 (ISO 2859-1 Table 1)</h2>
+      <p class="lead">로트 크기 구간(행)과 검사수준(열)이 만나는 칸의 알파벳이 시료문자입니다. 지금 계산 조건이 색으로 표시됩니다.</p>
+    </div>
+    <table class="iso" id="iso-table-1" aria-label="ISO 2859-1 Table 1 시료문자표">
+      <thead>
+        <tr><th rowspan="2">로트 크기</th><th colspan="4">특별검사수준</th><th colspan="3">일반검사수준</th></tr>
+        <tr><th>S-1</th><th>S-2</th><th>S-3</th><th>S-4</th><th>I</th><th>II</th><th>III</th></tr>
+      </thead>
+      <tbody id="iso-table-1-body"></tbody>
+    </table>
+    <div class="legend"><span>읽는 법: <b>로트 3,000 · 일반 II → 문자 K</b></span></div>
+  </div>
+
+  <div class="card tbl-card">
+    <div class="head">
+      <h2>표 2-A — 뽑을 개수와 합격 기준 (ISO 2859-1 Table 2-A, 보통검사)</h2>
+      <p class="lead">시료문자 행에서 n(뽑을 개수)을, AQL 열에서 <b>Ac(합격) / Re(불합격)</b>를 읽습니다.</p>
+    </div>
+    <table class="iso t2a" id="iso-table-2a" aria-label="ISO 2859-1 Table 2-A 보통검사 1회 샘플링표">
+      <thead>
+        <tr><th rowspan="2">문자</th><th rowspan="2">n</th><th colspan="11">AQL (%) — 칸 안 숫자는 Ac / Re</th></tr>
+        <tr id="iso-table-2a-aql-headers"></tr>
+      </thead>
+      <tbody id="iso-table-2a-body"></tbody>
+    </table>
+    <div class="legend">
+      <span><b>↓</b> 그 칸엔 숫자가 없어요. <b>아래쪽</b> 첫 숫자 칸의 방식(n·Ac/Re)을 쓰세요.</span>
+      <span><b>↑</b> <b>위쪽</b> 첫 숫자 칸의 방식을 쓰세요.</span>
+      <span>계산기는 이 화살표 규칙까지 자동으로 적용한 결과를 보여줍니다.</span>
+    </div>
+  </div>
+</section>
+<!-- ================= 탭 4: 체크리스트 ================= -->
+<section id="tab-guide" class="panel">
+  <div class="card">
+    <h2>헷갈리지 않는 4가지 원칙</h2>
+    <p class="lead">성적서를 쓰기 전에 이 순서대로만 확인하면 됩니다. (GQI-803002 Rev.4)</p>
+    <div class="principles">
+      <div class="principle amber">
+        <h3>원칙 1 · 허가증에 적힌 수량이 최우선</h3>
+        <p>품목 허가증·시험규격서에 시험 수량·반복 수가 적혀 있으면 <b>그 기준을 먼저</b> 따릅니다. 통계적 타당성을 위해 더 많이 뽑을 수는 있지만, 그때는 규격서·기록서에 사유를 남기세요.</p>
+      </div>
+      <div class="principle">
+        <h3>원칙 2 · 비파괴와 파괴, 기준이 달라요</h3>
+        <p>허가증에 수량이 없을 때만 ISO 2859-1 보통검사 1회 샘플링을 씁니다.<br>
+        · <b>비파괴</b>(외관·성상·측정기 기능): <b>일반 II · AQL 1.0</b><br>
+        · <b>파괴·고비용</b>(성능시험): <b>특별 S-2 · AQL 4.0</b></p>
+      </div>
+      <div class="principle">
+        <h3>원칙 3 · 로트 크기는 세는 단위가 달라요</h3>
+        <p>· <b>외관(성상)검사:</b> 최소 포장단위 그대로 (Box, Bottle, Kit, EA)<br>
+        · <b>성능검사:</b> 최소 사용단위로 환산 (포장단위 × 수량, 예: 3,000 Box × 50T = 150,000 T)</p>
+      </div>
+      <div class="principle">
+        <h3>원칙 4 · 불량 0개면 통계로 보완</h3>
+        <p>계수형 파괴시험에서 불량이 0개면 <code>(1-p)ⁿ ≥ (1-CL)</code>로 보증 수준을 확인합니다. 신뢰수준 95%·불량률 5% 이하 보증에는 <b>최소 60개</b>를 권고합니다. (혈당검사지 Accuracy·Precision 같은 정량 시험에는 일괄 적용하지 않습니다.)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>주요 품목 기준 한눈에 (로트 3,000 기준 예시)</h2>
+    <p class="lead">ConfiGlu G1 시리즈의 검사 유형별 기준입니다. 로트 크기가 다르면 계산기에서 다시 구하세요.</p>
+    <div class="refcards">
+      <div class="refcard">
+        <h3>ConfiGlu G1 혈당측정기</h3><div class="sub">BGMG001 · 체외 제허 20-1068호</div>
+        <dl>
+          <dt>검사</dt><dd>외관·기능·성능 (비파괴)</dd>
+          <dt>로트</dt><dd>3,000 EA · 일반 II / AQL 1.0</dd>
+          <dt>결과</dt><dd><b>문자 K · 125 EA 뽑기</b> · 불량 3개 이하 합격 / 4개 이상 불합격</dd>
+          <dt>양식</dt><dd><code>GQP-803-F17(1)/(2)</code></dd>
+        </dl>
+      </div>
+      <div class="refcard">
+        <h3>ConfiGlu G1 혈당검사지 — 포장 외관</h3><div class="sub">BGSG001 · 50T/Box · 체외 제허 20-1067호</div>
+        <dl>
+          <dt>검사</dt><dd>포장 외관 (비파괴) — 포장단위 그대로 셈</dd>
+          <dt>로트</dt><dd>3,000 Box · 일반 II / AQL 1.0</dd>
+          <dt>결과</dt><dd><b>문자 K · 125 Box 뽑기</b> · 불량 3개 이하 합격 / 4개 이상 불합격</dd>
+          <dt>양식</dt><dd><code>GQP-803-F20</code></dd>
+        </dl>
+      </div>
+      <div class="refcard amber">
+        <h3>ConfiGlu G1 혈당검사지 — 성능 (허가증 우선)</h3><div class="sub">BGSG001 · 허가증 시험규격 적용</div>
+        <dl>
+          <dt>검사</dt><dd>완제품·반제품 성능 — <b>허가증 수량이 ISO보다 우선</b></dd>
+          <dt>수량</dt><dd>완제품 10 cell/Bottle · 반제품 12 Bottle/Batch</dd>
+          <dt>기준</dt><dd>Accuracy ≥95% / CS 100% · Precision CV ≤5%</dd>
+          <dt>근거</dt><dd>체외 제허 20-1067호 · <code>BGSG001-451-S0104/S0105</code></dd>
+        </dl>
+      </div>
+      <div class="refcard">
+        <h3>ConfiGlu G1 혈당검사지 — 성능 (ISO 환산 시)</h3><div class="sub">BGSG001 · 50T/Box · 허가증 수량이 없을 때의 환산 예시</div>
+        <dl>
+          <dt>검사</dt><dd>성능 (파괴) — 사용단위로 환산해서 셈</dd>
+          <dt>로트</dt><dd>3,000 × 50T = 150,000 T · 특별 S-2 / AQL 4.0</dd>
+          <dt>결과</dt><dd><b>문자 E · 13 T 뽑기</b> · 불량 1개 이하 합격 / 2개 이상 불합격</dd>
+          <dt>양식</dt><dd><code>GQP-803-F14 / F20</code> (F14는 AQL 4.0 비고 기입)</dd>
+        </dl>
+      </div>
+      <div class="refcard">
+        <h3>ConfiGlu G1 혈당검사지 (수출 25T 사양)</h3><div class="sub">25T/Bottle · 1,000 Box 예시 — 사양이 다르면 결과도 달라져요</div>
+        <dl>
+          <dt>검사</dt><dd>성능 (파괴) — 사용단위로 환산해서 셈</dd>
+          <dt>로트</dt><dd>1,000 × 25T = 25,000 T · 특별 S-2 / AQL 4.0</dd>
+          <dt>결과</dt><dd><b>문자 D→E (화살표 규칙) · 13 T 뽑기</b> · 불량 1개 이하 합격 / 2개 이상 불합격</dd>
+          <dt>주의</dt><dd>사양(25T/50T)이 달라도 환산한 로트 구간이 바뀌면 문자와 뽑을 개수가 달라질 수 있으니, 환산 후 구간을 꼭 확인하세요</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>심사(KGMP / ISO 13485) 전에 꼭 점검하세요</h2>
+    <ul class="checklist">
+      <li class="rose"><b>양식에 AQL 4.0 체크박스가 없습니다.</b> GQI-803002 Rev.4는 파괴검사 기준을 AQL 4.0으로 정했지만, 현행 <code>GQP-803-F14</code>(수입검사성적서-스트립) 선택지에는 0.25 / 0.65 / 1.0 / 1.5 / 2.5만 인쇄되어 있습니다. 파괴검사 기록 시 비고란에 <code>GQI-803002 Rev.4 기준 AQL 4.0 적용</code>을 적어주세요.</li>
+      <li><b>개별 제품 검사기준서를 먼저 대조하세요.</b> 품목별 기준서(예: <code>BGSG001-451-S0104</code>, <code>BGSG001-451-S0105</code>, <code>GQP-702-207-O-30-P0126</code>)에 별도 AQL(예: 0.65)이나 고정 샘플 수가 있으면 그 기준서·허가증을 우선 따릅니다.</li>
+      <li><b>소량 로트는 화살표 규칙을 확인하세요.</b> 시료문자 A~D 같은 소량 구간에서 AQL 1.0·4.0을 적용하면 화살표(↓/↑) 규칙으로 뽑을 개수(n)가 바뀝니다. 계산기 결과의 ‘화살표 규칙’ 안내를 확인하세요.</li>
+      <li><b>포장단위와 사용단위를 섞지 마세요.</b> 외관검사는 Box 개수 그대로, 성능검사는 T·EA까지 곱한 수로 로트 크기를 잡아야 합니다. 이걸 바꾸면 시료문자와 뽑을 개수가 전부 달라집니다.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  기준 문서: GQI-803002 Rev.4 (2026.07.20 개정 · 2026.08.01 적용) · 상위절차 GQP-803 Rev.7 · KS Q ISO 2859-1<br>
+  최종 판정은 허가증·개별 검사기준서와 대조한 뒤 기록하세요.
+</footer>
+
+<div class="bottombar" id="bottombar">
+  <button type="button" class="bb-main" id="bb-goto" aria-label="결과 자세히 보기">
+    <span class="a" id="bb-main-text"></span>
+    <span class="b" id="bb-sub-text"></span>
+  </button>
+  <button type="button" class="bb-copy" id="bb-copy">문구 복사</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ===== ISO 2859-1 데이터 (소스: GQI-803002 Rev.4 샘플링 계산기) ===== */
+var ISO_TABLE_1 = [
+  { min: 2, max: 8, label: "2 ~ 8", levels: { "S-1": "A", "S-2": "A", "S-3": "A", "S-4": "A", "I": "A", "II": "A", "III": "B" } },
+  { min: 9, max: 15, label: "9 ~ 15", levels: { "S-1": "A", "S-2": "A", "S-3": "A", "S-4": "A", "I": "A", "II": "B", "III": "C" } },
+  { min: 16, max: 25, label: "16 ~ 25", levels: { "S-1": "A", "S-2": "A", "S-3": "B", "S-4": "B", "I": "B", "II": "C", "III": "D" } },
+  { min: 26, max: 50, label: "26 ~ 50", levels: { "S-1": "A", "S-2": "B", "S-3": "B", "S-4": "C", "I": "C", "II": "D", "III": "E" } },
+  { min: 51, max: 90, label: "51 ~ 90", levels: { "S-1": "B", "S-2": "B", "S-3": "C", "S-4": "C", "I": "C", "II": "E", "III": "F" } },
+  { min: 91, max: 150, label: "91 ~ 150", levels: { "S-1": "B", "S-2": "B", "S-3": "C", "S-4": "D", "I": "D", "II": "F", "III": "G" } },
+  { min: 151, max: 280, label: "151 ~ 280", levels: { "S-1": "B", "S-2": "C", "S-3": "D", "S-4": "E", "I": "E", "II": "G", "III": "H" } },
+  { min: 281, max: 500, label: "281 ~ 500", levels: { "S-1": "B", "S-2": "C", "S-3": "D", "S-4": "E", "I": "F", "II": "H", "III": "J" } },
+  { min: 501, max: 1200, label: "501 ~ 1,200", levels: { "S-1": "C", "S-2": "C", "S-3": "E", "S-4": "F", "I": "G", "II": "J", "III": "K" } },
+  { min: 1201, max: 3200, label: "1,201 ~ 3,200", levels: { "S-1": "C", "S-2": "D", "S-3": "E", "S-4": "G", "I": "H", "II": "K", "III": "L" } },
+  { min: 3201, max: 10000, label: "3,201 ~ 10,000", levels: { "S-1": "C", "S-2": "D", "S-3": "F", "S-4": "G", "I": "J", "II": "L", "III": "M" } },
+  { min: 10001, max: 35000, label: "10,001 ~ 35,000", levels: { "S-1": "C", "S-2": "D", "S-3": "F", "S-4": "H", "I": "K", "II": "M", "III": "N" } },
+  { min: 35001, max: 150000, label: "35,001 ~ 150,000", levels: { "S-1": "D", "S-2": "E", "S-3": "G", "S-4": "J", "I": "L", "II": "N", "III": "P" } },
+  { min: 150001, max: 500000, label: "150,001 ~ 500,000", levels: { "S-1": "D", "S-2": "E", "S-3": "G", "S-4": "J", "I": "M", "II": "P", "III": "Q" } },
+  { min: 500001, max: Infinity, label: "500,001 이상", levels: { "S-1": "D", "S-2": "E", "S-3": "H", "S-4": "K", "I": "N", "II": "Q", "III": "R" } }
+];
+var AQL_COLUMNS = ["0.065", "0.10", "0.15", "0.25", "0.40", "0.65", "1.0", "1.5", "2.5", "4.0", "6.5"];
+var CODE_LETTERS_ORDER = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R"];
+var ISO_TABLE_2A = {
+  "A": { n: 2,    plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": "DOWN", "1.0": "DOWN", "1.5": "DOWN", "2.5": "DOWN", "4.0": "DOWN", "6.5": [0, 1] } },
+  "B": { n: 3,    plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": "DOWN", "1.0": "DOWN", "1.5": "DOWN", "2.5": "DOWN", "4.0": [0, 1], "6.5": "UP" } },
+  "C": { n: 5,    plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": "DOWN", "1.0": "DOWN", "1.5": "DOWN", "2.5": [0, 1], "4.0": "UP", "6.5": "DOWN" } },
+  "D": { n: 8,    plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": "DOWN", "1.0": "DOWN", "1.5": [0, 1], "2.5": "UP", "4.0": "DOWN", "6.5": [1, 2] } },
+  "E": { n: 13,   plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": "DOWN", "1.0": [0, 1], "1.5": "UP", "2.5": "DOWN", "4.0": [1, 2], "6.5": [2, 3] } },
+  "F": { n: 20,   plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": "DOWN", "0.65": [0, 1], "1.0": "UP", "1.5": "DOWN", "2.5": [1, 2], "4.0": [2, 3], "6.5": [3, 4] } },
+  "G": { n: 32,   plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": "DOWN", "0.40": [0, 1], "0.65": "UP", "1.0": "DOWN", "1.5": [1, 2], "2.5": [2, 3], "4.0": [3, 4], "6.5": [5, 6] } },
+  "H": { n: 50,   plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": "DOWN", "0.25": [0, 1], "0.40": "UP", "0.65": "DOWN", "1.0": [1, 2], "1.5": [2, 3], "2.5": [3, 4], "4.0": [5, 6], "6.5": [7, 8] } },
+  "J": { n: 80,   plans: { "0.065": "DOWN", "0.10": "DOWN", "0.15": [0, 1], "0.25": "UP", "0.40": "DOWN", "0.65": [1, 2], "1.0": [2, 3], "1.5": [3, 4], "2.5": [5, 6], "4.0": [7, 8], "6.5": [10, 11] } },
+  "K": { n: 125,  plans: { "0.065": "DOWN", "0.10": [0, 1], "0.15": "UP", "0.25": "DOWN", "0.40": [1, 2], "0.65": [2, 3], "1.0": [3, 4], "1.5": [5, 6], "2.5": [7, 8], "4.0": [10, 11], "6.5": [14, 15] } },
+  "L": { n: 200,  plans: { "0.065": [0, 1], "0.10": "UP", "0.15": "DOWN", "0.25": [1, 2], "0.40": [2, 3], "0.65": [3, 4], "1.0": [5, 6], "1.5": [7, 8], "2.5": [10, 11], "4.0": [14, 15], "6.5": [21, 22] } },
+  "M": { n: 315,  plans: { "0.065": "UP", "0.10": "DOWN", "0.15": [1, 2], "0.25": [2, 3], "0.40": [3, 4], "0.65": [5, 6], "1.0": [7, 8], "1.5": [10, 11], "2.5": [14, 15], "4.0": [21, 22], "6.5": "UP" } },
+  "N": { n: 500,  plans: { "0.065": "DOWN", "0.10": [1, 2], "0.15": [2, 3], "0.25": [3, 4], "0.40": [5, 6], "0.65": [7, 8], "1.0": [10, 11], "1.5": [14, 15], "2.5": [21, 22], "4.0": "UP", "6.5": "UP" } },
+  "P": { n: 800,  plans: { "0.065": [1, 2], "0.10": [2, 3], "0.15": [3, 4], "0.25": [5, 6], "0.40": [7, 8], "0.65": [10, 11], "1.0": [14, 15], "1.5": [21, 22], "2.5": "UP", "4.0": "UP", "6.5": "UP" } },
+  "Q": { n: 1250, plans: { "0.065": [2, 3], "0.10": [3, 4], "0.15": [5, 6], "0.25": [7, 8], "0.40": [10, 11], "0.65": [14, 15], "1.0": [21, 22], "1.5": "UP", "2.5": "UP", "4.0": "UP", "6.5": "UP" } },
+  "R": { n: 2000, plans: { "0.065": [3, 4], "0.10": [5, 6], "0.15": [7, 8], "0.25": [10, 11], "0.40": [14, 15], "0.65": [21, 22], "1.0": "UP", "1.5": "UP", "2.5": "UP", "4.0": "UP", "6.5": "UP" } }
+};
+var FORM_RECOMMENDATIONS = {
+  meter:            { code: "GQP-803-F17(1)/(2)", desc: "수입검사기록서(측정기) — 혈당측정기 외관·기능·저항스트립 성능검사 기록", showF14Warning: false },
+  strip_appearance: { code: "GQP-803-F20 / F14",  desc: "완제품검사성적서(스트립) 및 수입검사성적서 — 최소 포장단위 외관·포장 검사 기록", showF14Warning: false },
+  strip_perf:       { code: "GQP-803-F14 / F20",  desc: "수입/완제품검사성적서(스트립) — 최소 사용단위(T) 성능검사 기록", showF14Warning: true },
+  rdt_raw:          { code: "GQP-803-F08",        desc: "수입검사성적서(원·부자재) — 원부자재 외관 및 기능검사 기록", showF14Warning: false },
+  rdt_semi:         { code: "GQP-803-F15",        desc: "공정검사성적서(반제품) — 반제품 성능 및 외관검사 기록", showF14Warning: false },
+  rdt_final:        { code: "GQP-803-F07",        desc: "완제품검사성적서 — 최종 출하 전 외관 및 성능검사 기록", showF14Warning: false }
+};
+var appState = { lotRangeLabel: "1,201 ~ 3,200", level: "II", aql: "1.0", initialLetter: "K", effectiveLetter: "K" };
+
+function $(id){ return document.getElementById(id); }
+function fmt(n){ return Number(n).toLocaleString("ko-KR"); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+var toastTimer = null;
+function showToast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 2800);
+}
+function copyText(text){
+  function done(){ showToast("복사했어요. 성적서에 붙여넣으세요."); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand("copy") ? done() : showToast("복사가 안 됐어요. 문구를 길게 눌러 직접 복사해 주세요."); }
+    catch(e){ showToast("복사가 안 됐어요. 문구를 길게 눌러 직접 복사해 주세요."); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+/* ISO 2859-1 핵심 계산 (화살표 전환 규칙 포함) */
+function calculateISO2859(lotSize, level, aql){
+  var safeLot = Math.max(1, Math.floor(Number(lotSize) || 1));
+  var lookupLot = Math.max(2, safeLot);
+  var matchedRow = ISO_TABLE_1[0];
+  for (var i = 0; i < ISO_TABLE_1.length; i++){
+    if (lookupLot >= ISO_TABLE_1[i].min && lookupLot <= ISO_TABLE_1[i].max){ matchedRow = ISO_TABLE_1[i]; break; }
+  }
+  var initialLetter = matchedRow.levels[level];
+  var currentIndex = CODE_LETTERS_ORDER.indexOf(initialLetter);
+  var arrowDirection = null;
+  var cellValue = ISO_TABLE_2A[initialLetter].plans[aql];
+  if (cellValue === "DOWN"){
+    arrowDirection = "DOWN";
+    while (currentIndex < CODE_LETTERS_ORDER.length - 1){
+      currentIndex++;
+      var nv = ISO_TABLE_2A[CODE_LETTERS_ORDER[currentIndex]].plans[aql];
+      if (Array.isArray(nv)){ cellValue = nv; break; }
+    }
+  } else if (cellValue === "UP"){
+    arrowDirection = "UP";
+    while (currentIndex > 0){
+      currentIndex--;
+      var pv = ISO_TABLE_2A[CODE_LETTERS_ORDER[currentIndex]].plans[aql];
+      if (Array.isArray(pv)){ cellValue = pv; break; }
+    }
+  }
+  var effectiveLetter = CODE_LETTERS_ORDER[currentIndex];
+  var rawSampleSize = ISO_TABLE_2A[effectiveLetter].n;
+  var isFullInspection = rawSampleSize >= safeLot;
+  var finalSampleSize = isFullInspection ? safeLot : rawSampleSize;
+  var ac = Array.isArray(cellValue) ? cellValue[0] : 0;
+  var re = Array.isArray(cellValue) ? cellValue[1] : 1;
+  return { lotSize: safeLot, lotRangeLabel: matchedRow.label, level: level, aql: aql,
+    initialLetter: initialLetter, effectiveLetter: effectiveLetter, arrowDirection: arrowDirection,
+    rawSampleSize: rawSampleSize, finalSampleSize: finalSampleSize,
+    isFullInspection: isFullInspection, ac: ac, re: re };
+}
+
+/* ===== 메인 계산기 ===== */
+function updateMainCalculator(){
+  var mode = document.querySelector('input[name="inspection-mode"]:checked').value;
+  var levelSelect = $("inspection-level"), aqlSelect = $("aql-value");
+  var badge = $("result-mode-badge"), lockNote = $("lock-note");
+  if (mode === "nondestructive"){
+    levelSelect.value = "II"; aqlSelect.value = "1.0";
+    levelSelect.disabled = true; aqlSelect.disabled = true;
+    badge.innerHTML = "비파괴검사<br>일반 II / AQL 1.0";
+    lockNote.textContent = "지금은 비파괴검사 표준(일반 II · AQL 1.0)이 자동으로 적용되어 잠겨 있습니다. 개별 기준서에 다른 값이 있을 때만 ‘직접 선택’을 누르세요.";
+  } else if (mode === "destructive"){
+    levelSelect.value = "S-2"; aqlSelect.value = "4.0";
+    levelSelect.disabled = true; aqlSelect.disabled = true;
+    badge.innerHTML = "파괴검사<br>특별 S-2 / AQL 4.0";
+    lockNote.textContent = "지금은 파괴검사 표준(특별 S-2 · AQL 4.0)이 자동으로 적용되어 잠겨 있습니다. 개별 기준서에 다른 값이 있을 때만 ‘직접 선택’을 누르세요.";
+  } else {
+    levelSelect.disabled = false; aqlSelect.disabled = false;
+    badge.innerHTML = "직접 선택<br>개별 기준서 확인";
+    lockNote.textContent = "개별 검사기준서에 지정된 검사수준과 AQL을 그대로 고르세요. 기준서에 없다면 비파괴/파괴 표준으로 돌아가는 것이 안전합니다.";
+  }
+  var level = levelSelect.value, aql = aqlSelect.value;
+
+  /* 로트 크기 환산 */
+  var unitMode = document.querySelector('input[name="lot-unit-mode"]:checked').value;
+  var lotQty = Math.max(1, Math.floor(Number($("lot-qty").value) || 1));
+  var multInput = $("pack-multiplier");
+  var unitLabel = $("unit-label").value;
+  var effectiveLotSize;
+  if (unitMode === "package"){
+    multInput.disabled = true;
+    effectiveLotSize = lotQty;
+    $("lot-formula-text").innerHTML = "<b>" + fmt(lotQty) + " " + esc(unitLabel) + "</b> 그대로 셉니다 (포장 안에 든 개수는 곱하지 않아요)";
+  } else {
+    multInput.disabled = false;
+    var mult = Math.max(1, Math.floor(Number(multInput.value) || 1));
+    effectiveLotSize = lotQty * mult;
+    $("lot-formula-text").innerHTML = "<b>" + fmt(lotQty) + " × " + fmt(mult) + " = " + fmt(effectiveLotSize) + " " + esc(unitLabel) + "</b> 로 환산해서 셉니다";
+  }
+  $("calculated-lot-size").textContent = fmt(effectiveLotSize);
+  $("calculated-lot-unit").textContent = unitLabel;
+
+  /* 단위 혼동 방지 힌트 */
+  var hint = $("unit-hint");
+  if (mode === "destructive" && unitMode === "package"){
+    hint.className = "hintbox warn";
+    hint.innerHTML = "<b>확인해 보세요.</b> 파괴·성능검사는 보통 사용단위(T·EA)로 환산해서 셉니다. 지금은 포장단위 그대로 세고 있어요. 의도한 게 맞나요?";
+  } else if (mode === "nondestructive" && unitMode === "usage"){
+    hint.className = "hintbox warn";
+    hint.innerHTML = "<b>확인해 보세요.</b> 비파괴 외관검사는 보통 포장단위(Box·EA) 그대로 셉니다. 지금은 사용단위로 환산하고 있어요. 의도한 게 맞나요?";
+  } else if (unitMode === "usage"){
+    hint.className = "hintbox ok";
+    hint.innerHTML = "<b>성능검사 방식이 맞아요.</b> 실제 쓰는 단위까지 곱한 수로 로트 크기를 잡았습니다.";
+  } else {
+    hint.className = "hintbox ok";
+    hint.innerHTML = "<b>외관검사 방식이 맞아요.</b> 포장 개수 그대로 로트 크기를 잡았습니다.";
+  }
+
+  var res = calculateISO2859(effectiveLotSize, level, aql);
+  appState = { lotRangeLabel: res.lotRangeLabel, level: res.level, aql: res.aql,
+               initialLetter: res.initialLetter, effectiveLetter: res.effectiveLetter };
+
+  /* 허가증 우선 여부 */
+  var licenseYes = document.querySelector('input[name="license-override"]:checked').value === "yes";
+  $("license-fields").classList.toggle("on", licenseYes);
+  var docNo = $("license-doc-no").value.trim() || "허가증 명시 기준";
+  var sampleSpec = $("license-sample-spec").value.trim() || "허가증 수량";
+  var criteriaSpec = $("license-criteria-spec").value.trim() || "허가증 판정기준";
+
+  var verdict = $("verdict");
+  if (licenseYes){
+    verdict.className = "verdict amber";
+    $("verdict-big").innerHTML = "허가증 수량을 따르세요: <em>" + esc(sampleSpec) + "</em>";
+    $("verdict-sub").innerHTML = "판정 기준: " + esc(criteriaSpec) + "<br>근거: " + esc(docNo) +
+      " · 아래 ISO 계산(문자 " + res.effectiveLetter + ", n=" + fmt(res.finalSampleSize) + " " + esc(unitLabel) +
+      ", Ac=" + res.ac + "/Re=" + res.re + ")은 <b>참고 비교용</b>입니다. 실제 검사는 허가증 수량으로 하세요.";
+  } else {
+    verdict.className = "verdict";
+    if (res.isFullInspection){
+      $("verdict-big").innerHTML = "로트 전체 <em>" + fmt(res.finalSampleSize) + " " + esc(unitLabel) + "</em>를 전부 검사하세요";
+      $("verdict-sub").textContent = "표에서 정한 뽑을 개수(n=" + fmt(res.rawSampleSize) + ")가 로트 크기 이상이라 전수검사입니다. 불량 " +
+        res.ac + "개 이하면 합격, " + res.re + "개 이상이면 불합격입니다.";
+    } else {
+      $("verdict-big").innerHTML = "<em>" + fmt(res.finalSampleSize) + " " + esc(unitLabel) + "</em>를 뽑아 검사하세요";
+      $("verdict-sub").textContent = "불량이 " + res.ac + "개 이하면 로트 합격, " + res.re + "개 이상이면 로트 불합격입니다.";
+    }
+  }
+
+  /* 숫자 타일 + 뜻 설명 */
+  $("res-code-letter").textContent = res.effectiveLetter;
+  $("meaning-letter").textContent = res.arrowDirection
+    ? "원래 " + res.initialLetter + "였지만 화살표 규칙으로 " + res.effectiveLetter + "가 됐어요. 성적서에 " + res.initialLetter + "→" + res.effectiveLetter + "로 기록하세요."
+    : "ISO 표에서 찾는 위치 표시예요. 성적서에 그대로 기록하세요.";
+  $("res-sample-size").textContent = fmt(res.finalSampleSize);
+  $("res-sample-unit").textContent = unitLabel;
+  $("meaning-n").textContent = res.isFullInspection
+    ? "뽑을 개수가 로트보다 많아 전부 검사해요 (전수검사)."
+    : "로트에서 무작위로 이만큼 뽑으세요.";
+  $("res-ac").textContent = res.ac;
+  $("res-re").textContent = res.re;
+  $("meaning-acre").textContent = "불량 " + res.ac + "개 이하면 합격, " + res.re + "개 이상이면 불합격";
+  $("res-lot-range").textContent = res.lotRangeLabel;
+  $("res-lot-exact").textContent = fmt(res.lotSize) + " " + unitLabel;
+  $("res-level-aql").textContent = (res.level.indexOf("S") === 0 ? "특별 " : "일반 ") + res.level + " / AQL " + res.aql + "%";
+
+  /* 화살표 규칙 설명 */
+  var arrowAlert = $("arrow-alert");
+  if (res.arrowDirection){
+    arrowAlert.hidden = false;
+    var dirWord = res.arrowDirection === "DOWN" ? "아래쪽" : "위쪽";
+    var dirMark = res.arrowDirection === "DOWN" ? "↓" : "↑";
+    $("arrow-text").innerHTML = "원래 시료문자 <b>" + res.initialLetter + "</b>의 AQL " + res.aql +
+      "% 칸에는 숫자 대신 화살표(" + dirMark + ")가 있어서, 그 칸의 방식을 쓸 수 없습니다. 그래서 " + dirWord +
+      " 첫 숫자 칸인 시료문자 <b>" + res.effectiveLetter + " (n=" + fmt(res.rawSampleSize) + ")</b>의 방식을 대신 적용했습니다. " +
+      "성적서에는 시료문자를 <b>" + res.initialLetter + "→" + res.effectiveLetter + "</b>로 적어주세요.";
+  } else arrowAlert.hidden = true;
+
+  /* 양식 안내 */
+  var formInfo = FORM_RECOMMENDATIONS[$("product-category").value];
+  $("res-form-code").textContent = formInfo.code;
+  $("res-form-desc").textContent = formInfo.desc;
+  $("f14-warning").hidden = !(formInfo.showF14Warning && res.aql === "4.0");
+
+  /* 복사 문구 + 하단 바 */
+  var copyString;
+  if (licenseYes){
+    copyString = "[허가증 우선] " + sampleSpec + " / 판정기준: " + criteriaSpec + " (근거: " + docNo + ", GQI-803002 Rev.4 5.1항)";
+    $("bb-main-text").innerHTML = "허가증 우선: <em>" + esc(sampleSpec) + "</em>";
+    $("bb-sub-text").textContent = "ISO 계산은 참고용 · 근거 " + docNo;
+  } else {
+    var letterInfo = res.arrowDirection ? res.initialLetter + "→" + res.effectiveLetter : res.effectiveLetter;
+    copyString = "N=" + fmt(res.lotSize) + " " + unitLabel + " / 검사수준 " + res.level + " / AQL " + res.aql +
+      " / 시료문자=" + letterInfo + " / n=" + fmt(res.finalSampleSize) + " " + unitLabel +
+      " / Ac=" + res.ac + ", Re=" + res.re + " (근거: GQI-803002 Rev.4)";
+    $("bb-main-text").innerHTML = "<em>" + fmt(res.finalSampleSize) + " " + esc(unitLabel) + "</em> 뽑기 · 불량 " + res.ac + "개 이하 합격";
+    $("bb-sub-text").textContent = "문자 " + letterInfo + " · Ac=" + res.ac + ", Re=" + res.re + " · 눌러서 자세히 보기";
+  }
+  $("copy-preview-text").textContent = copyString;
+
+  renderISOTables();
+}
+
+/* ===== Zero-defect ===== */
+var zeroMode = "A";
+var zeroSummaryCopyText = "";
+function updateZeroDefectCalculator(){
+  var clPercent = Number($("zero-cl-input").value) || 95;
+  var alpha = 1 - clPercent / 100;
+  $("chart-cl-label").textContent = clPercent + "%";
+  var currentN, currentPPercent;
+  if (zeroMode === "A"){
+    var n = Math.max(1, Math.floor(Number($("zero-n-input").value) || 60));
+    var pPercent = (1 - Math.pow(alpha, 1 / n)) * 100;
+    currentN = n; currentPPercent = pPercent;
+    $("zero-result-label").textContent = "보증할 수 있는 최대 불량률 (p)";
+    $("zero-result-main").textContent = "≤ " + pPercent.toFixed(2) + "%";
+    $("zero-result-desc").innerHTML = "시료 <b>" + fmt(n) + "개</b>를 검사해 불량이 <b>0개</b>면, 신뢰수준 <b>" + clPercent +
+      "%</b>에서 로트 전체 불량률이 <b>" + pPercent.toFixed(2) + "% 이하</b>라고 말할 수 있습니다." +
+      (pPercent > 5 && clPercent === 95 ? " 목표 5% 이하를 보증하려면 60개 이상이 필요합니다." : "");
+    zeroSummaryCopyText = "Zero-defect 통계 검증: n=" + n + ", c=0, 신뢰수준(CL)=" + clPercent +
+      "% → 최대 불량률 상한 p≤" + pPercent.toFixed(2) + "% ((1-p)^n ≥ 1-CL, 근거: GQI-803002 Rev.4)";
+  } else {
+    var pInput = Math.max(0.05, Math.min(99, Number($("zero-p-input").value) || 5.0));
+    var rawN = Math.log(alpha) / Math.log(1 - pInput / 100);
+    var minN = Math.ceil(rawN);
+    currentN = minN; currentPPercent = pInput;
+    var recommend = (clPercent === 95 && pInput === 5.0);
+    $("zero-result-label").textContent = "최소 검사해야 할 시료 수 (n)";
+    $("zero-result-main").innerHTML = (recommend ? "60" : fmt(minN)) + "개 <small>(계산 최소 " + fmt(minN) + "개, 산출값 " + rawN.toFixed(1) + ")</small>";
+    $("zero-result-desc").innerHTML = "신뢰수준 <b>" + clPercent + "%</b>에서 불량률 <b>" + pInput.toFixed(2) +
+      "% 이하</b>를 보증하려면 최소 <b>" + fmt(minN) + "개</b>를 검사해 불량이 <b>0개</b>여야 합니다." +
+      (recommend ? " 사내 권고 기준으로는 여유를 둔 <b>60개</b>를 적용하세요." : "");
+    zeroSummaryCopyText = "Zero-defect 시료 수 산출: 목표 불량률 p≤" + pInput.toFixed(2) + "%, 신뢰수준(CL)=" + clPercent +
+      "% → 최소 시료 수 n=" + minN + "개" + (recommend ? " (사내 권고 60개 적용)" : "") + " (근거: GQI-803002 Rev.4)";
+  }
+  [20, 32, 60, 125].forEach(function(sn){
+    var el = $("comp-n" + sn);
+    if (el) el.textContent = "≤ " + ((1 - Math.pow(alpha, 1 / sn)) * 100).toFixed(2) + "%";
+  });
+  renderZeroDefectChart(alpha, currentN, currentPPercent);
+}
+function renderZeroDefectChart(alpha, highlightN, highlightP){
+  var width = 600, height = 260, padL = 52, padR = 24, padT = 24, padB = 38;
+  var plotW = width - padL - padR, plotH = height - padT - padB;
+  var maxN = Math.max(150, Math.min(300, Math.ceil(highlightN * 1.3)));
+  var maxP = 20;
+  function xS(n){ return padL + (n / maxN) * plotW; }
+  function yS(p){ return padT + plotH - (Math.min(maxP, p) / maxP) * plotH; }
+  var pathD = "";
+  for (var n = 10; n <= maxN; n += 2){
+    var pp = (1 - Math.pow(alpha, 1 / n)) * 100;
+    pathD += (n === 10 ? "M " : " L ") + xS(n).toFixed(1) + " " + yS(pp).toFixed(1);
+  }
+  var y5 = yS(5.0);
+  var clampedN = Math.min(maxN, Math.max(10, highlightN));
+  var curX = xS(clampedN), curY = yS(highlightP);
+  var grid = [0, 5, 10, 15, 20].map(function(v){
+    var y = yS(v), hot = v === 5;
+    return '<line x1="' + padL + '" y1="' + y + '" x2="' + (width - padR) + '" y2="' + y +
+      '" stroke="' + (hot ? "#10b981" : "var(--line)") + '" stroke-width="' + (hot ? "1.5" : "1") + '"' +
+      (hot ? ' stroke-dasharray="5,4"' : "") + '/>' +
+      '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="' +
+      (hot ? "#059669" : "var(--faint)") + '" font-weight="' + (hot ? "700" : "400") + '">' + v + '%</text>';
+  }).join("");
+  var ticks = [20, 40, 60, 80, 100, 125, 150].filter(function(v){ return v <= maxN; }).map(function(v){
+    return '<text x="' + xS(v) + '" y="' + (height - 14) + '" text-anchor="middle" font-size="11" fill="var(--faint)">n=' + v + '</text>';
+  }).join("");
+  var labelX = Math.min(width - 135, Math.max(padL + 4, curX - 55));
+  $("zero-defect-svg").innerHTML =
+    '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" fill="var(--card2)" rx="8"/>' +
+    grid + ticks +
+    '<text x="' + (width - padR - 6) + '" y="' + (y5 - 6) + '" text-anchor="end" font-size="10" font-weight="700" fill="#059669">목표 상한 p = 5.0%</text>' +
+    '<path d="' + pathD + '" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>' +
+    '<line x1="' + curX + '" y1="' + curY + '" x2="' + curX + '" y2="' + (padT + plotH) + '" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3,3"/>' +
+    '<line x1="' + padL + '" y1="' + curY + '" x2="' + curX + '" y2="' + curY + '" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="3,3"/>' +
+    '<circle cx="' + curX + '" cy="' + curY + '" r="6" fill="var(--teal)" stroke="var(--card)" stroke-width="2"/>' +
+    '<rect x="' + labelX + '" y="' + Math.max(padT + 4, curY - 30) + '" width="118" height="22" rx="6" fill="#0f2942"/>' +
+    '<text x="' + (labelX + 59) + '" y="' + (Math.max(padT + 4, curY - 30) + 15) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#5eead4">n=' +
+      highlightN + ' → ' + highlightP.toFixed(2) + '%</text>';
+}
+function setZeroMode(mode){
+  zeroMode = mode;
+  $("zero-mode-a-btn").classList.toggle("on", mode === "A");
+  $("zero-mode-b-btn").classList.toggle("on", mode === "B");
+  $("zero-panel-a").hidden = mode !== "A";
+  $("zero-panel-b").hidden = mode !== "B";
+  updateZeroDefectCalculator();
+}
+
+/* ===== ISO 기준표 렌더링 ===== */
+function renderISOTables(){
+  var letterText = appState.initialLetter === appState.effectiveLetter
+    ? appState.effectiveLetter : appState.initialLetter + " → " + appState.effectiveLetter;
+  $("tbl-banner").innerHTML = "지금 계산 조건 — 로트 구간 <b>" + esc(appState.lotRangeLabel) + "</b> · 검사수준 <b>" +
+    esc(appState.level) + "</b> · 시료문자 <b>" + esc(letterText) + "</b> · AQL <b>" + esc(appState.aql) +
+    "%</b><br>아래 표에서 색으로 표시된 칸이 지금 조건의 위치입니다.";
+  var levelKeys = ["S-1", "S-2", "S-3", "S-4", "I", "II", "III"];
+  $("iso-table-1-body").innerHTML = ISO_TABLE_1.map(function(row){
+    var rowHit = row.label === appState.lotRangeLabel;
+    return '<tr' + (rowHit ? ' class="rowhit"' : "") + '><td class="lot">' + row.label + "</td>" +
+      levelKeys.map(function(lvl){
+        var cellHit = rowHit && lvl === appState.level;
+        return '<td' + (cellHit ? ' class="cellhit"' : "") + ">" + row.levels[lvl] + "</td>";
+      }).join("") + "</tr>";
+  }).join("");
+  $("iso-table-2a-aql-headers").innerHTML = AQL_COLUMNS.map(function(aql){
+    return '<th' + (aql === appState.aql ? ' class="colhit"' : "") + ">" + aql + "</th>";
+  }).join("");
+  $("iso-table-2a-body").innerHTML = CODE_LETTERS_ORDER.map(function(letter){
+    var rowObj = ISO_TABLE_2A[letter];
+    var isEff = letter === appState.effectiveLetter;
+    var isInit = letter === appState.initialLetter && appState.initialLetter !== appState.effectiveLetter;
+    return '<tr' + (isEff ? ' class="rowhit"' : "") + '><td class="lot">' + letter + "</td><td><b>" + fmt(rowObj.n) + "</b></td>" +
+      AQL_COLUMNS.map(function(aql){
+        var plan = rowObj.plans[aql];
+        var content = plan === "DOWN" ? '<span class="arrow">↓</span>'
+          : plan === "UP" ? '<span class="arrow">↑</span>'
+          : plan[0] + "/" + plan[1];
+        var cls = "";
+        if (isEff && aql === appState.aql) cls = ' class="cellhit"';
+        else if (isInit && aql === appState.aql) cls = ' class="initcell"';
+        else if (aql === appState.aql) cls = ' class="colsoft"';
+        return "<td" + cls + ">" + content + "</td>";
+      }).join("") + "</tr>";
+  }).join("");
+}
+
+/* ===== 탭 전환 ===== */
+function switchTab(targetId){
+  document.querySelectorAll(".nav-tab").forEach(function(btn){
+    btn.classList.toggle("active", btn.dataset.tab === targetId);
+  });
+  document.querySelectorAll(".panel").forEach(function(panel){
+    panel.classList.toggle("on", panel.id === targetId);
+  });
+  $("bottombar").classList.toggle("hidden", targetId !== "tab-calc");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ===== 프리셋 ===== */
+function applyPreset(cfg){
+  $("product-category").value = cfg.category;
+  document.querySelector('input[name="license-override"][value="no"]').checked = true;
+  document.querySelector('input[name="inspection-mode"][value="' + cfg.mode + '"]').checked = true;
+  document.querySelector('input[name="lot-unit-mode"][value="' + cfg.unitMode + '"]').checked = true;
+  $("lot-qty").value = cfg.qty;
+  if (cfg.mult) $("pack-multiplier").value = cfg.mult;
+  $("unit-label").value = cfg.unit;
+  updateMainCalculator();
+  showToast(cfg.msg);
+}
+
+/* ===== 이벤트 ===== */
+document.querySelectorAll(".nav-tab").forEach(function(btn){
+  btn.addEventListener("click", function(){ switchTab(btn.dataset.tab); });
+});
+$("btn-goto-table").addEventListener("click", function(){ switchTab("tab-tables"); });
+$("bb-goto").addEventListener("click", function(){
+  $("result-card").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+function copySummary(){ copyText($("copy-preview-text").textContent.trim()); }
+$("btn-copy-summary").addEventListener("click", copySummary);
+$("bb-copy").addEventListener("click", copySummary);
+$("btn-copy-zero").addEventListener("click", function(){ copyText(zeroSummaryCopyText); });
+
+["product-category", "inspection-level", "aql-value", "unit-label"].forEach(function(id){
+  $(id).addEventListener("change", updateMainCalculator);
+});
+["license-doc-no", "license-sample-spec", "license-criteria-spec", "lot-qty", "pack-multiplier"].forEach(function(id){
+  $(id).addEventListener("input", updateMainCalculator);
+});
+document.querySelectorAll('input[name="inspection-mode"], input[name="lot-unit-mode"], input[name="license-override"]').forEach(function(r){
+  r.addEventListener("change", updateMainCalculator);
+});
+
+$("preset-1").addEventListener("click", function(){
+  applyPreset({ category: "meter", mode: "nondestructive", unitMode: "package", qty: 3000, unit: "EA",
+    msg: "ConfiGlu G1 측정기 조건을 불러왔어요." });
+});
+$("preset-2").addEventListener("click", function(){
+  applyPreset({ category: "strip_appearance", mode: "nondestructive", unitMode: "package", qty: 3000, unit: "Box",
+    msg: "ConfiGlu G1 검사지 외관 조건을 불러왔어요." });
+});
+$("preset-3").addEventListener("click", function(){
+  applyPreset({ category: "strip_perf", mode: "destructive", unitMode: "usage", qty: 3000, mult: 50, unit: "T",
+    msg: "검사지 성능 환산(150,000 T) 조건을 불러왔어요." });
+});
+$("preset-4").addEventListener("click", function(){
+  switchTab("tab-zero");
+  setZeroMode("B");
+  $("zero-p-input").value = "5.0";
+  $("zero-cl-input").value = "95";
+  updateZeroDefectCalculator();
+  showToast("Zero-defect 계산으로 이동했어요. 권고는 60개입니다.");
+});
+
+$("zero-mode-a-btn").addEventListener("click", function(){ setZeroMode("A"); });
+$("zero-mode-b-btn").addEventListener("click", function(){ setZeroMode("B"); });
+$("zero-n-input").addEventListener("input", updateZeroDefectCalculator);
+$("zero-p-input").addEventListener("input", updateZeroDefectCalculator);
+$("zero-cl-input").addEventListener("change", updateZeroDefectCalculator);
+document.querySelectorAll(".zero-quick-n").forEach(function(btn){
+  btn.addEventListener("click", function(){ $("zero-n-input").value = btn.dataset.n; updateZeroDefectCalculator(); });
+});
+document.querySelectorAll(".zero-quick-p").forEach(function(btn){
+  btn.addEventListener("click", function(){ $("zero-p-input").value = btn.dataset.p; updateZeroDefectCalculator(); });
+});
+
+updateMainCalculator();
+updateZeroDefectCalculator();
+</script>
+</body>
+</html>
